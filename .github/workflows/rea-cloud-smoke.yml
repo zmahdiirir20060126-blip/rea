@@ -1,0 +1,26 @@
+name: REA cloud smoke test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/rea-cloud-smoke.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  launch-rea:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install REA
+        run: npm install --global rea-agents@6.8.0
+      - name: Verify REA CLI starts
+        run: rea --help
+      - name: Verify MCP entry point is available
+        run: node -e "const p=require('/usr/lib/node_modules/rea-agents/package.json'); if(!p.bin?.rea) process.exit(1); console.log('REA MCP CLI entry point:', p.bin.rea)"
